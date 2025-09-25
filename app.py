@@ -3,6 +3,7 @@ app = Flask(__name__)
 
 import pandas as pd
 import os
+import sqlite3
 
 APP_FOLDER = os.path.dirname(os.path.realpath(__file__))
 
@@ -31,5 +32,23 @@ def getData(year):
     return filteredRevenue.to_json(orient='records')
 
 
+@app.route('/api')
+def anInteger():
+    return { 'x': 1234 }
+
+
+@app.route('/players/count')
+def getCount():
+    return { 'players count': countPlayers() }
+
+
+def countPlayers():
+    connection = sqlite3.connect('players_20.db')
+    cur = connection.cursor()
+    count_cur = cur.execute("SELECT COUNT(1) FROM players")
+    count = count_cur.fetchone()[0]
+    return count
+
 if __name__ == '__main__':
-    app.run()
+    # app.run()
+    countPlayers()
